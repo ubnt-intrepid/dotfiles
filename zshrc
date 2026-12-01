@@ -26,11 +26,16 @@ fpath=(
 (( $+commands[brew] )) && eval "$(brew shellenv)"
 
 # setup $EDITOR
-if [[ -z "$EDITOR" && -x "$(command -v nvim)" ]]; then
+if [[ -z "$EDITOR" && -x "$(command -v hx)" ]]; then
+  export EDITOR="${EDITOR:-hx}"
+  export SUDO_EDITOR="$(command -v hx)"
+elif [[ -z "$EDITOR" && -x "$(command -v nvim)" ]]; then
   export EDITOR="${EDITOR:-nvim}"
   export SUDO_EDITOR="$(command -v nvim)"
+else
+  export EDITOR="${EDITOR:-vi}"
+  export SUDO_EDITOR="$(command -v vi)"
 fi
-
 
 # --- general configuration ---
 bindkey -v
