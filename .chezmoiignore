@@ -1,0 +1,13 @@
+# リポジトリ用ファイル (ホームには配置しない)
+README.md
+LICENSE-MIT
+Brewfile
+.config/git/README.md
+
+# マシン固有の設定 (chezmoi では管理しない)
+.config/ghostty/config.local
+.config/mise/*.local.toml
+
+{{ if ne .chezmoi.os "darwin" }}
+.config/karabiner
+{{ end }}
