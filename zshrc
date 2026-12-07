@@ -37,6 +37,8 @@ else
   export SUDO_EDITOR="$(command -v vi)"
 fi
 
+[[ -n $CLAUDECODE ]] && return || true
+
 # --- general configuration ---
 bindkey -v
 setopt auto_pushd
