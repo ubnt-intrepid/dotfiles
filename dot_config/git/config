@@ -79,6 +79,12 @@
 [pull]
   ff = only
 
+[log]
+  showSignature = true
+
+[commit]
+  ; gpgsign = true
+
 [rebase]
   ; rebase -i 時に fixup!/squash!/amend! コミットを自動で並べ替える (--autosquash 相当)
   ; autoSquash = true
