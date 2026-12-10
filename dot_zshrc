@@ -20,6 +20,10 @@ fpath=(
   $fpath(N-/)
 )
 
+export CARGO_REGISTRIES_TAKUMI_GUARD_TOKEN="anonymous"
+
+[[ -n $CLAUDECODE ]] && return || true
+
 # setup homebrew if exists
 (( $+commands[brew] )) && eval "$(brew shellenv)"
 
@@ -34,8 +38,6 @@ else
   export EDITOR="${EDITOR:-vi}"
   export SUDO_EDITOR="$(command -v vi)"
 fi
-
-[[ -n $CLAUDECODE ]] && return || true
 
 # --- general configuration ---
 bindkey -v

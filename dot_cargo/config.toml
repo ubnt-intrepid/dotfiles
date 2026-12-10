@@ -1,0 +1,6 @@
+[source.crates-io]
+replace-with = "takumi-guard"
+
+[registries.takumi-guard]
+index = "sparse+https://crates.flatt.tech/"
+credential-provider = "cargo:token"
