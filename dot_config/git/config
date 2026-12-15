@@ -80,7 +80,7 @@
   ff = only
 
 [log]
-  showSignature = true
+  ; showSignature = true
 
 [commit]
   ; gpgsign = true
