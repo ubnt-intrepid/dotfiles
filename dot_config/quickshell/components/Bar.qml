@@ -1,11 +1,12 @@
 // トップバー (waybar の最小構成を quickshell で再現)
 //
-// left:  ワークスペース (Quickshell.I3)
+// left:  ワークスペース (Quickshell.I3) / ウィンドウタイトル・バインディングモード (SwayInfo)
 // right: トレイ (SystemTray) / 音量 (Pipewire) / バッテリー (UPower) / 時計 (SystemClock)
 //
 // 見た目は /etc/xdg/waybar/style.css (distro default) に準拠:
 //   背景 rgba(36,41,54,0.92) / 文字 #cccac2 / ピル型 (radius 8, 左右 padding 10)
 //   focused WS: #2d3543 + #ffcc66 / urgent: #f07171 / 時計: #2d3543 + #ffcc66
+//   タイトル: 平文 (waybar sway/window: 最大 60 字) / モード: #ffcc66 + #242936 斜体 (default では非表示)
 //
 // NOTE: QtQuick.Layout は quickshell 同梱の QML モジュールに含まれないため
 // アンカー配置で組んでいる (Row + anchors)
@@ -17,7 +18,13 @@ import Quickshell.Services.UPower
 import Quickshell.Services.SystemTray
 
 Variants {
+    id: root
     model: Quickshell.screens
+
+    // shell.qml から渡される sway IPC 追随の共有状態
+    // (Bar コンポーネントのルートはここ = Variants のため、外部からは
+    //  このプロパティに代入することになる)
+    property SwayInfo sway: null
 
     PanelWindow {
         id: bar
@@ -79,6 +86,46 @@ Variants {
                             hoverEnabled: true
                             onClicked: wsPill.ws.activate()
                         }
+                    }
+                }
+
+                // フォーカス中ウィンドウのタイトル
+                // (waybar sway/window 相当: 平文 / 最大 60 字で打ち切り / 空なら非表示。
+                //  waybar の all-outputs: false (デフォルト) と同じく、フォーカス窓が
+                //  載っているモニターのバーにのみ表示する — フォーカス窓は必ず
+                //  フォーカス中モニター上にあるため focusedMonitor で判定できる)
+                Text {
+                    visible: !!root.sway
+                        && root.sway.focusedTitle !== ""
+                        && I3.focusedMonitor
+                        && I3.focusedMonitor.name === bar.modelData.name
+                    text: {
+                        const t = root.sway ? root.sway.focusedTitle : "";
+                        return t.length > 60 ? t.slice(0, 59) + "…" : t;
+                    }
+                    color: "#cccac2"
+                    font.family: "Moralerspace Argon HW"
+                    font.pixelSize: 13
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // バインディングモード (waybar sway/mode 相当: default では非表示)
+                Rectangle {
+                    visible: !!root.sway && root.sway.bindingMode !== "default" && root.sway.bindingMode !== ""
+                    implicitWidth: modeText.width + 20
+                    implicitHeight: 26
+                    radius: 8
+                    color: "#ffcc66"
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Text {
+                        id: modeText
+                        anchors.centerIn: parent
+                        text: root.sway ? root.sway.bindingMode : ""
+                        color: "#242936"
+                        font.family: "Moralerspace Argon HW"
+                        font.pixelSize: 13
+                        font.italic: true
                     }
                 }
             }
