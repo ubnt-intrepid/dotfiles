@@ -21,4 +21,7 @@ ShellRoot {
     Bar {
         sway: swayInfo
     }
+
+    // トピック B: 通知ポップアップ (dunst を置換)
+    Notifications {}
 }
