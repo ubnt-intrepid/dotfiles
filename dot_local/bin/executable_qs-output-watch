@@ -13,6 +13,8 @@
 # の順序を保証する。
 #
 # - DPMS (swayidle の画面消灯) では active が変わらないため再起動しない
+# - 出力イベントの連発 (HDMI 接続の不安定など) は 2 秒の静穏を待ってから
+#   1 回だけ判定する (元の構成に戻るだけのフラップでは再起動しない)
 # - クラッシュ時も自動再起動 (短時間で落ちた場合はバックオフ)
 #
 # 使い方: ~/.config/sway/config.d/95-autostart-quickshell.conf から
@@ -39,8 +41,10 @@ fingerprint > "$hash_file"
 #    再起動は下のスーパーバイザループが担う)
 (
     swaymsg -m -t subscribe '["output"]' 2>/dev/null | while read -r _event; do
-        # kanshi のプロファイル適用とイベントの連発を待つ
-        sleep 0.5
+        # イベントが途切れるまで読み捨てる (トレーリングデバウンス)。
+        # 連発の末に構成が元に戻った場合は再起動しない。
+        # NOTE: read -t は /bin/sh が bash であることを前提とする
+        while read -r -t 2 _burst; do :; done
         swaymsg -t get_outputs >/dev/null 2>&1 || continue
         fingerprint > "$hash_file.new" 2>/dev/null || continue
         if ! cmp -s "$hash_file.new" "$hash_file"; then
