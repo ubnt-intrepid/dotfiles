@@ -11,3 +11,9 @@ Brewfile
 {{ if ne .chezmoi.os "darwin" }}
 .config/karabiner
 {{ end }}
+
+{{ if ne .chezmoi.os "linux" }}
+# Linux 専用 (sway + quickshell)
+.config/sway
+.config/quickshell
+{{ end }}
