@@ -1,0 +1,67 @@
+#!/bin/sh
+# qs-output-watch: quickshell の起動・監視を集約するスーパーバイザ
+#
+# quickshell 0.2 はプロセス内で Wayland スクリーンの増減を追従しないため、
+# 出力 (name + active) の構成変化に合わせて quickshell を再起動する。
+# また、kanshi が systemd 経由で *非同期に* プロファイルを適用するため、
+# quickshell を sway から直接 exec すると起動順序が競合する
+# (kanshi 適用前の構成を掴んだままイベントを取りこぼすことがある)。
+# そのため quickshell の起動は本スクリプトに集約し、
+#   1. 基準ハッシュを採取
+#   2. 出力イベントの購読を開始
+#   3. quickshell を起動 (クラッシュ・構成変化で再起動)
+# の順序を保証する。
+#
+# - DPMS (swayidle の画面消灯) では active が変わらないため再起動しない
+# - クラッシュ時も自動再起動 (短時間で落ちた場合はバックオフ)
+#
+# 使い方: ~/.config/sway/config.d/95-autostart-quickshell.conf から
+#   本スクリプトのみを exec する (quickshell を直接 exec しない)
+# 手動再起動: pkill -x quickshell (本スクリプトが自動で再起動する)
+
+fingerprint() {
+    swaymsg -t get_outputs \
+        | grep -oE '"name": *"[^"]*"|"active": *(true|false)' \
+        | sort \
+        | md5sum \
+        | cut -d' ' -f1
+}
+
+state_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/quickshell-watch"
+mkdir -p "$state_dir" 2>/dev/null
+hash_file="$state_dir/outputs.sha"
+
+# 1. 基準ハッシュを採取
+# NOTE: swaymsg の JSON は "name": "eDP-1" のようにコロンの後に空白がある
+fingerprint > "$hash_file"
+
+# 2. 出力イベントの購読 (構成変化を検知したら quickshell を kill する。
+#    再起動は下のスーパーバイザループが担う)
+(
+    swaymsg -m -t subscribe '["output"]' 2>/dev/null | while read -r _event; do
+        # kanshi のプロファイル適用とイベントの連発を待つ
+        sleep 0.5
+        swaymsg -t get_outputs >/dev/null 2>&1 || continue
+        fingerprint > "$hash_file.new" 2>/dev/null || continue
+        if ! cmp -s "$hash_file.new" "$hash_file"; then
+            mv "$hash_file.new" "$hash_file"
+            pkill -x quickshell 2>/dev/null || true
+        fi
+    done
+) &
+
+# 3. スーパーバイザ: quickshell を起動し続ける
+#    (クラッシュ・構成変化による kill のいずれでも再起動する)
+while :; do
+    quickshell &
+    pid=$!
+    started=$(date +%s)
+    wait "$pid" 2>/dev/null
+    # 設定エラー等で即死した場合はバックオフして暴走を防ぐ
+    now=$(date +%s)
+    if [ $((now - started)) -lt 2 ]; then
+        sleep 2
+    else
+        sleep 0.3
+    fi
+done

@@ -22,6 +22,8 @@ Variants {
     PanelWindow {
         id: bar
 
+        // Variants から画面が割り当てられる (0.2 は宣言が必要 — コンテキスト注入されない)
+        property var modelData
         screen: modelData
         anchors {
             left: true
@@ -49,7 +51,8 @@ Variants {
                 spacing: 4
 
                 Repeater {
-                    model: I3.workspaces.values
+                    // このバーが載っているモニターのワークスペースのみ表示 (waybar 挙動に準拠)
+                    model: I3.workspaces.values.filter(ws => ws.monitor && ws.monitor.name === bar.modelData.name)
 
                     Rectangle {
                         id: wsPill
