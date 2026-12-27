@@ -17,4 +17,8 @@ ShellRoot {
 
     // トピック B: 通知ポップアップ (dunst を置換)
     Notifications {}
+
+    // トピック C: アプリランチャー (rofi を置換)
+    //   $mod+d の tick イベント (swaymsg -t send_tick) で開閉をトグル
+    Launcher {}
 }

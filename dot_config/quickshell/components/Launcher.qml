@@ -1,12 +1,12 @@
-// アプリランチャー (rofi を置き換える・メイン設定とは独立した構成)
+// アプリランチャー (rofi を置換)
 //
-// 起動: sway の $mod+d から qs -p ~/.config/quickshell/launcher -n
-//       (-n = 起動中なら即終了 → 2 回目の押下は無視。Esc / Enter で閉じる)
+// 起動: sway の $mod+d → swaymsg -t send_tick launcher-toggle
+//       (sway の tick イベントをこのコンポーネントが受信して開閉をトグル
+//        する。2 回目の押下で閉じる)
 // 見た目は rofi 2.1.2 のパッケージ既定テーマを移植:
-//   幅 640 / 背景 #f2242936 (= rgba(36,41,54,95%)) / 枠 2px #343b4f
-//   radius 14 / padding 20 / 選択行 #ffcc66 + #242936 / 文字 #cccac2
-//   Moralerspace Argon HW / Papirus アイコン / 最大 8 行
-//   プレースホルダ "Type to search…" #707a8c
+//   幅 640 / 背景 rgba(36,41,54,95%) / 枠 2px / radius 14 / padding 20
+//   選択行 accent + 濃色文字 / 最大 8 行 / プレースホルダ "Type to search…"
+//   (配色・フォントの値は Theme.qml に集約)
 //
 // - 検索: DesktopEntries を name / genericName / comment でフィルタ
 //   (大文字小文字無視・名前順)。空クエリ時は全アプリ (8 行 + スクロール)、
@@ -16,8 +16,13 @@
 // - フォーカス中モニタの中央に表示 (rofi 既定挙動)
 // - モーダル: 開いている間キーボードを専有し、ボックス外のクリックで閉じる
 //
-// NOTE: qs -c launcher はメインの shell.qml が存在するとサブディレクトリを
-//       探索しない仕様のため使えず、-p (パス指定) を使う
+// NOTE: 旧実装 (launcher/ の独立構成) は qs -p で都度プロセス起動していたが、
+//       テーマ共有と起動の高速化のためメイン構成に統合した。ライフサイクルが
+//       「プロセス終了」から「非表示」に変わったため、閉じるときに close() で
+//       入力・選択・フォーカス状態をリセットする。
+//       トリガーは sway の tick イベント (接続直後に { first: true, payload: "" }
+//       が 1 回来るため payload で判定する)。受信はこのコンポーネント自身が
+//       行い、SwayInfo (タイトル/モード追従) とは IPC 接続を分けている。
 import QtQuick
 import Quickshell
 import Quickshell.I3
@@ -26,7 +31,7 @@ import Quickshell.Wayland
 Scope {
     id: root
 
-    // 一度でもキーボードフォーカスを得た後に失ったら終了する
+    // 一度でもキーボードフォーカスを得た後に失ったら閉じる
     // ( Exclusive 専有は通常失われないが、コンポジタが強制的に取り上げた
     //   場合などの保険)
     property bool hadFocus: false
@@ -61,7 +66,24 @@ Scope {
 
     property int selectedIndex: 0
 
-    // Enter: 選択項目を実行して終了
+    function open() {
+        window.visible = true;
+        searchField.forceActiveFocus();
+    }
+
+    function close() {
+        window.visible = false;
+        // プロセスを終了しない分、次回の open() に備えて状態をリセットする
+        searchField.text = "";
+        root.selectedIndex = 0;
+        root.hadFocus = false;
+    }
+
+    function toggle() {
+        window.visible ? root.close() : root.open();
+    }
+
+    // Enter: 選択項目を実行して閉じる
     function activate() {
         const entry = root.items[root.selectedIndex];
         if (entry === undefined)
@@ -75,12 +97,31 @@ Scope {
             const exec = entry.app.execString.replace(/%[a-zA-Z%]/g, "").trim();
             Quickshell.execDetached(["sh", "-c", exec]);
         }
-        Qt.quit();
+        root.close();
+    }
+
+    // $mod+d のトリガー: sway の tick イベントを受信する (ヘッダの NOTE 参照)
+    I3IpcListener {
+        subscriptions: ["tick"]
+
+        onIpcEvent: event => {
+            if (event.type !== "tick")
+                return;
+            let obj;
+            try {
+                obj = JSON.parse(event.data);
+            } catch (e) {
+                return;
+            }
+            if (obj.payload === "launcher-toggle")
+                root.toggle();
+        }
     }
 
     PanelWindow {
         id: window
 
+        visible: false
         screen: root.targetScreen
         anchors {
             top: true
@@ -100,7 +141,7 @@ Scope {
         // ボックスの外をクリックしたら閉じる (モーダルオーバーレイ)
         MouseArea {
             anchors.fill: parent
-            onClicked: Qt.quit()
+            onClicked: root.close()
         }
 
         Rectangle {
@@ -109,9 +150,9 @@ Scope {
             width: 640
             height: column.implicitHeight + 40 // padding 20x2
             radius: 14
-            color: "#f2242936" // rgba(36,41,54,95%)
+            color: Theme.bgPanel // rgba(36,41,54,95%)
             border.width: 2
-            border.color: "#343b4f" // rofi 既定テーマの枠
+            border.color: Theme.framePanel // rofi 既定テーマの枠
 
             Column {
                 id: column
@@ -127,28 +168,26 @@ Scope {
                     Text {
                         visible: searchField.text === ""
                         text: "Type to search…"
-                        color: "#707a8c"
-                        font.family: "Moralerspace Argon HW"
-                        font.pixelSize: 13
+                        color: Theme.fgDim
+                        font.family: Theme.fontMain
+                        font.pixelSize: Theme.fontSize
                     }
 
                     TextInput {
                         id: searchField
                         width: parent.width
                         focus: true
-                        color: "#cccac2"
-                        selectionColor: "#ffcc66"
-                        selectedTextColor: "#242936"
-                        font.family: "Moralerspace Argon HW"
-                        font.pixelSize: 13
+                        color: Theme.fg
+                        selectionColor: Theme.accent
+                        selectedTextColor: Theme.fgOnAccent
+                        font.family: Theme.fontMain
+                        font.pixelSize: Theme.fontSize
 
                         onAccepted: root.activate()
                         Keys.onUpPressed: root.selectedIndex = Math.max(0, root.selectedIndex - 1)
                         Keys.onDownPressed: root.selectedIndex = Math.min(root.items.length - 1, root.selectedIndex + 1)
-                        Keys.onEscapePressed: Qt.quit()
+                        Keys.onEscapePressed: root.close()
                         onTextChanged: root.selectedIndex = 0
-
-                        Component.onCompleted: forceActiveFocus()
                     }
                 }
 
@@ -179,8 +218,8 @@ Scope {
 
                         width: listView.width
                         height: 32
-                        radius: 8
-                        color: selected ? "#ffcc66" : "transparent"
+                        radius: 8 // rofi 既定テーマの行の角丸
+                        color: selected ? Theme.accent : "transparent"
 
                         // クリックで実行 (rofi と同じ)
                         MouseArea {
@@ -211,10 +250,10 @@ Scope {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.label
-                                color: row.selected ? "#242936" : "#cccac2"
+                                color: row.selected ? Theme.fgOnAccent : Theme.fg
                                 opacity: row.entry.command && searchField.text.trim() === "" ? 0.6 : 1
-                                font.family: "Moralerspace Argon HW"
-                                font.pixelSize: 13
+                                font.family: Theme.fontMain
+                                font.pixelSize: Theme.fontSize
                             }
                         }
                     }
@@ -231,7 +270,7 @@ Scope {
                 if (searchField.activeFocus) {
                     root.hadFocus = true;
                 } else if (root.hadFocus) {
-                    Qt.quit();
+                    root.close();
                 }
             }
         }
