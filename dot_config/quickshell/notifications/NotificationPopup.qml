@@ -1,6 +1,6 @@
 // 通知ポップアップ 1 件分の表示 (Notifications.qml のデリゲート)
 //
-// 見た目は distro の /etc/xdg/dunst/dunstrc を移植:
+// 見た目は distro の /etc/xdg/dunst/dunstrc に準拠:
 //   幅 360 / padding 12x14 / radius 10 / 枠 2px / Moralerspace Argon HW 13px
 //   low:      背景 #242936f2 文字 #707a8c 枠 #3d445c
 //   normal:   背景 #242936f2 文字 #cccac2 枠 #ffcc66

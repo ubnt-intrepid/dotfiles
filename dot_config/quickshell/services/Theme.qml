@@ -1,6 +1,6 @@
 // 共通テーマ (配色・フォント・ピル型の寸法を一元管理する singleton)
 //
-// 値は移行元の distro 既定テーマに由来:
+// 値は distro 既定テーマに由来:
 //   waybar  /etc/xdg/waybar/style.css
 //   dunst   /etc/xdg/dunst/dunstrc
 //   rofi    2.1.2 パッケージ既定テーマ

@@ -1,4 +1,4 @@
-// 通知ポップアップ (dunst を置換)
+// 通知ポップアップ
 //
 // サーバ (org.freedesktop.Notifications の受領)・表示上限・ポップアップを
 // 並べるウィンドウを担う。1 件分の表示は NotificationPopup.qml。
@@ -6,9 +6,8 @@
 // - タイムアウトは通知側の指定を優先、無指定は 5 秒 (low は dunst と同じ
 //   4 秒ではなく 5 秒になる簡略化あり)。critical は自動期限なし
 // - resident 通知はアクション実行まで保持
-// - 履歴: trackedNotifications に常時記録するが v1 では UI を持たない
-//   (通知センターは後から追加できる)
-// - inline reply は v1 対象外 (キーボードフォーカスが必要)
+// - 履歴: trackedNotifications に常時記録する (通知センターは後から追加できる)
+// - inline reply は非対応 (キーボードフォーカスが必要)
 //
 // 表示モニタは eDP-1 優先で固定 (dunst monitor=0 相当)。
 // 新しい通知は上に積まれる (dunst と同じ)。
@@ -41,7 +40,7 @@ Scope {
         bodyHyperlinksSupported: true
         actionsSupported: true
         imageSupported: true
-        // inlineReply / actionIcons / persistence は v1 非対応
+        // inlineReply / actionIcons / persistence は非対応
 
         onNotification: n => {
             n.tracked = true;

@@ -3,8 +3,7 @@
 // フォーカス中ウィンドウのタイトルとバインディングモードを保持する。
 // Bar はモニターごとにインスタンスが分かれるため単一の共有インスタンスが
 // 必要で、この型は singleton として各所から SwayInfo.xxx のように直接参照
-// される (bar/ 側は import "../services" で参照。イベント購読の IPC 接続も
-// 1 本で済む)。
+// される (イベント購読の IPC 接続も 1 本で済む)。
 //
 // - ライブ追従: I3IpcListener で window / workspace / mode イベントを購読
 // - 初期値:    Process で get_tree / get_binding_state を一度だけ実行

@@ -1,10 +1,10 @@
 //@ pragma UseQApplication
-// quickshell 共通基盤: トピックごとのディレクトリを集約する
+// quickshell のエントリポイント: 各ディレクトリのコンポーネントを集約する
 //
 //   services/      共有 singleton (Theme: テーマ / SwayInfo: sway IPC 追随)
-//   bar/           トピック A: トップバー (waybar を置換)
-//   notifications/ トピック B: 通知ポップアップ (dunst を置換)
-//   launcher/      トピック C: アプリランチャー (rofi を置換)
+//   bar/           トップバー
+//   notifications/ 通知ポップアップ
+//   launcher/      アプリランチャー ($mod+d の tick で開閉トグル)
 //
 // 起動: sway から exec (~/.config/sway/config.d/95-autostart-quickshell.conf)
 // 再起動: swaymsg exec quickshell (手動)
@@ -18,14 +18,7 @@ import "notifications"
 import "launcher"
 
 ShellRoot {
-    // トピック A: トップバー — bar/
-    // (sway IPC 追随の SwayInfo・テーマの Theme は services/ の singleton を直接参照)
     Bar {}
-
-    // トピック B: 通知ポップアップ — notifications/
     Notifications {}
-
-    // トピック C: アプリランチャー — launcher/
-    // ($mod+d の tick イベント swaymsg -t send_tick で開閉をトグル)
     Launcher {}
 }
