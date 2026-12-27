@@ -19,11 +19,6 @@ Variants {
     id: root
     model: Quickshell.screens
 
-    // shell.qml から渡される sway IPC 追随の共有状態
-    // (Bar コンポーネントのルートはここ = Variants のため、外部からは
-    //  このプロパティに代入することになる)
-    property SwayInfo sway: null
-
     PanelWindow {
         id: bar
 
@@ -93,12 +88,11 @@ Variants {
                 //  載っているモニターのバーにのみ表示する — フォーカス窓は必ず
                 //  フォーカス中モニター上にあるため focusedMonitor で判定できる)
                 Text {
-                    visible: !!root.sway
-                        && root.sway.focusedTitle !== ""
+                    visible: SwayInfo.focusedTitle !== ""
                         && I3.focusedMonitor
                         && I3.focusedMonitor.name === bar.modelData.name
                     text: {
-                        const t = root.sway ? root.sway.focusedTitle : "";
+                        const t = SwayInfo.focusedTitle;
                         return t.length > 60 ? t.slice(0, 59) + "…" : t;
                     }
                     color: Theme.fg
@@ -109,7 +103,7 @@ Variants {
 
                 // バインディングモード (waybar sway/mode 相当: default では非表示)
                 Rectangle {
-                    visible: !!root.sway && root.sway.bindingMode !== "default" && root.sway.bindingMode !== ""
+                    visible: SwayInfo.bindingMode !== "default" && SwayInfo.bindingMode !== ""
                     implicitWidth: modeText.width + Theme.pillHPadding
                     implicitHeight: Theme.pillHeight
                     radius: Theme.pillRadius
@@ -119,7 +113,7 @@ Variants {
                     Text {
                         id: modeText
                         anchors.centerIn: parent
-                        text: root.sway ? root.sway.bindingMode : ""
+                        text: SwayInfo.bindingMode
                         color: Theme.fgOnAccent
                         font.family: Theme.fontMain
                         font.pixelSize: Theme.fontSize

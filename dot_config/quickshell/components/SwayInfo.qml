@@ -1,21 +1,25 @@
 // sway IPC から追随する共有状態 (waybar sway/window・sway/mode 相当)
 //
 // フォーカス中ウィンドウのタイトルとバインディングモードを保持する。
-// Bar はモニターごとにインスタンスが分かれるため、shell.qml で 1 つだけ
-// 生成して Bar へ渡す (イベント購読の IPC 接続も 1 本で済む)。
+// Bar はモニターごとにインスタンスが分かれるため単一の共有インスタンスが
+// 必要で、この型は singleton として各 Bar インスタンスから SwayInfo.xxx
+// のように直接参照する (イベント購読の IPC 接続も 1 本で済む)。
 //
 // - ライブ追従: I3IpcListener で window / workspace / mode イベントを購読
 // - 初期値:    Process で get_tree / get_binding_state を一度だけ実行
 // - ウィンドウ close や空ワークスペースへの切替は window イベントだけでは
 //   追いきれないため、get_tree を引き直して権威ある状態へ復帰する
+//
+// NOTE: ルートは Singleton (Scope から派生し default property を備える) —
+//       子 (Process / I3IpcListener) を持てるのはこのため。
+//       singleton として解決させるには components/qmldir への登録が必須。
+pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.I3
 import Quickshell.Io
 
-// NOTE: ルートは QtObject ではなく Scope — 子 (Process / I3IpcListener) を
-// 持てるのは default property (children) を備えた型だけのため
-Scope {
+Singleton {
     id: root
 
     // フォーカス中ウィンドウのタイトル (フォーカス中の窓がなければ空文字列)

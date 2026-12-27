@@ -1,4 +1,4 @@
 singleton Theme 1.0 Theme.qml
 Bar 1.0 Bar.qml
-SwayInfo 1.0 SwayInfo.qml
+singleton SwayInfo 1.0 SwayInfo.qml
 Notifications 1.0 Notifications.qml

@@ -11,16 +11,9 @@ import Quickshell
 import "components"
 
 ShellRoot {
-    // sway IPC から追随する共有状態 (ウィンドウタイトル・バインディングモード)。
-    // Bar はモニターごとにインスタンスが分かれるため、ここに 1 つ置いて渡す
-    SwayInfo {
-        id: swayInfo
-    }
-
     // トピック A: トップバー (waybar を置換)
-    Bar {
-        sway: swayInfo
-    }
+    //   sway IPC 追随の共有状態 (SwayInfo) は singleton のため Bar から直接参照
+    Bar {}
 
     // トピック B: 通知ポップアップ (dunst を置換)
     Notifications {}
