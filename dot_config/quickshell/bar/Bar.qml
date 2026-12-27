@@ -13,6 +13,7 @@
 // アンカー配置で組んでいる (Row + anchors)
 import QtQuick
 import Quickshell
+import "../services"
 
 Variants {
     id: root

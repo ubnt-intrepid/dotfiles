@@ -4,6 +4,7 @@
 // 準拠)。モニター名は Bar から screenName として渡される。
 import QtQuick
 import Quickshell.I3
+import "../services"
 
 Item {
     id: root

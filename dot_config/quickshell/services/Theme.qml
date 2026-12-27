@@ -6,13 +6,13 @@
 //   rofi    2.1.2 パッケージ既定テーマ
 // 見た目を調整するときはこのファイルのみを編集する。
 //
-// NOTE: 同一ディレクトリの隣接ファイルから暗黙 import で参照できる
-//       (import 文は不要・Theme { } のようにインスタンス化は不可)。
+// NOTE: 参照は同一ディレクトリの隣接ファイルなら暗黙 import、他ディレクトリからは
+//       相対 import (import "../services") で行う (Theme { } のようにインスタンス化は不可)。
 //       ただし singleton として解決させるには qmldir への登録が必須
 //       (quickshell が合成する qmldir は qs: スキーム経由でしか参照されず、
 //       相対 import・暗黙 import は実ディスク上の qmldir だけを読むため。
 //       登録が無いと Theme が型オブジェクトに解決されプロパティが undefined になる)。
-//       また qs.* import (import qs.components) は Qt 6.12 で singleton が
+//       また qs.* import (import qs.services) は Qt 6.12 で singleton が
 //       インスタンスではなく型オブジェクトに解決される既知問題
 //       (quickshell-mirror/quickshell#1295) があるため使わないこと。
 pragma Singleton

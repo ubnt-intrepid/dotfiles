@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import "../services"
 
 Rectangle {
     id: root

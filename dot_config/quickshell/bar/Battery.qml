@@ -1,6 +1,7 @@
 // バッテリー表示 (waybar battery 互換: 警告色 / アイコン遷移)
 import QtQuick
 import Quickshell.Services.UPower
+import "../services"
 
 Rectangle {
     id: root

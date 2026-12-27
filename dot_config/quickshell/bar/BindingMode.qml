@@ -3,6 +3,7 @@
 // バインディングモードはセッション全体で 1 つの値のため全バーに出す
 // (waybar と同じ)。default モードでは非表示。
 import QtQuick
+import "../services"
 
 Rectangle {
     id: root

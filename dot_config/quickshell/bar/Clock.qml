@@ -1,6 +1,7 @@
 // 時計表示 (waybar clock 互換: {:%H:%M})
 import QtQuick
 import Quickshell
+import "../services"
 
 Rectangle {
     id: root

@@ -6,6 +6,7 @@
 // フォーカス中モニター上にあるため focusedMonitor で判定できる。
 import QtQuick
 import Quickshell.I3
+import "../services"
 
 Text {
     id: root

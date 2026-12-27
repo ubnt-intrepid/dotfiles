@@ -16,8 +16,8 @@
 // - フォーカス中モニタの中央に表示 (rofi 既定挙動)
 // - モーダル: 開いている間キーボードを専有し、ボックス外のクリックで閉じる
 //
-// NOTE: 旧実装 (launcher/ の独立構成) は qs -p で都度プロセス起動していたが、
-//       テーマ共有と起動の高速化のためメイン構成に統合した。ライフサイクルが
+// NOTE: 旧実装は qs -p による独立構成 (都度プロセス起動) だったが、テーマ
+//       共有と起動の高速化のためメイン構成に統合した。ライフサイクルが
 //       「プロセス終了」から「非表示」に変わったため、閉じるときに close() で
 //       入力・選択・フォーカス状態をリセットする。
 //       トリガーは sway の tick イベント (接続直後に { first: true, payload: "" }
@@ -27,6 +27,7 @@ import QtQuick
 import Quickshell
 import Quickshell.I3
 import Quickshell.Wayland
+import "../services"
 
 Scope {
     id: root
