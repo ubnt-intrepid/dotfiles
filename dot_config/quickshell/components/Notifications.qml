@@ -7,6 +7,9 @@
 //   normal:   背景 #242936f2 文字 #cccac2 枠 #ffcc66
 //   critical: 背景 #2e2430f2 文字 #f07171 枠 #f07171
 //
+// 配色の値は Theme.qml に集約している (上記の対応は Theme の各プロパティの
+// コメントを参照)。
+//
 // - タイムアウトは通知側の指定を優先、無指定は 5 秒 (low は dunst と同じ
 //   4 秒ではなく 5 秒になる簡略化あり)。critical は自動期限なし
 // - resident 通知はアクション実行まで保持
@@ -105,9 +108,9 @@ Scope {
 
 
                     // --- 緊急度別の配色 (dunstrc 準拠) ---
-                    readonly property color bgColor: n.urgency === NotificationUrgency.Critical ? "#f22e2430" : "#f2242936"
-                    readonly property color fgColor: n.urgency === NotificationUrgency.Critical ? "#f07171" : n.urgency === NotificationUrgency.Low ? "#707a8c" : "#cccac2"
-                    readonly property color frameColor: n.urgency === NotificationUrgency.Critical ? "#f07171" : n.urgency === NotificationUrgency.Low ? "#3d445c" : "#ffcc66"
+                    readonly property color bgColor: n.urgency === NotificationUrgency.Critical ? Theme.bgCritical : Theme.bgPanel
+                    readonly property color fgColor: n.urgency === NotificationUrgency.Critical ? Theme.urgent : n.urgency === NotificationUrgency.Low ? Theme.fgDim : Theme.fg
+                    readonly property color frameColor: n.urgency === NotificationUrgency.Critical ? Theme.urgent : n.urgency === NotificationUrgency.Low ? Theme.frame : Theme.accent
 
                     // アイコン解決: 通知画像 (hints) > 画像パス指定 > アイコン名
                     readonly property string iconSource: {
@@ -206,8 +209,8 @@ Scope {
                                 width: parent.width
                                 text: popup.n.summary
                                 color: popup.fgColor
-                                font.family: "Moralerspace Argon HW"
-                                font.pixelSize: 13
+                                font.family: Theme.fontMain
+                                font.pixelSize: Theme.fontSize
                                 font.bold: true
                                 wrapMode: Text.Wrap
                             }
@@ -219,8 +222,8 @@ Scope {
                                 text: popup.n.body
                                 textFormat: Text.RichText
                                 color: popup.fgColor
-                                font.family: "Moralerspace Argon HW"
-                                font.pixelSize: 13
+                                font.family: Theme.fontMain
+                                font.pixelSize: Theme.fontSize
                                 wrapMode: Text.Wrap
                                 onLinkActivated: link => Quickshell.execDetached(["xdg-open", link])
                             }
@@ -260,10 +263,11 @@ Scope {
                                         required property var modelData
                                         readonly property var action: modelData
 
-                                        implicitWidth: actionText.width + 20
+                                        // ピルと同じ余白・角丸、高さのみ 24 (dunst 準拠)
+                                        implicitWidth: actionText.width + Theme.pillHPadding
                                         implicitHeight: 24
-                                        radius: 8
-                                        color: actionMouse.containsMouse ? "#332d3543" : "transparent"
+                                        radius: Theme.pillRadius
+                                        color: actionMouse.containsMouse ? Theme.hoverSubtle : "transparent"
                                         border.color: popup.frameColor
                                         border.width: 1
 
@@ -272,8 +276,8 @@ Scope {
                                             anchors.centerIn: parent
                                             text: actionBtn.action.text
                                             color: popup.fgColor
-                                            font.family: "Moralerspace Argon HW"
-                                            font.pixelSize: 13
+                                            font.family: Theme.fontMain
+                                            font.pixelSize: Theme.fontSize
                                         }
 
                                         MouseArea {

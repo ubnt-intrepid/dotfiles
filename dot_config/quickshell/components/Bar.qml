@@ -3,10 +3,8 @@
 // left:  ワークスペース (Quickshell.I3) / ウィンドウタイトル・バインディングモード (SwayInfo)
 // right: トレイ (SystemTray) / 音量 (Pipewire) / バッテリー (UPower) / 時計 (SystemClock)
 //
-// 見た目は /etc/xdg/waybar/style.css (distro default) に準拠:
-//   背景 rgba(36,41,54,0.92) / 文字 #cccac2 / ピル型 (radius 8, 左右 padding 10)
-//   focused WS: #2d3543 + #ffcc66 / urgent: #f07171 / 時計: #2d3543 + #ffcc66
-//   タイトル: 平文 (waybar sway/window: 最大 60 字) / モード: #ffcc66 + #242936 斜体 (default では非表示)
+// 見た目は /etc/xdg/waybar/style.css (distro default) に準拠。
+// 配色・フォント・ピル型の寸法の値は Theme.qml に集約している。
 //
 // NOTE: QtQuick.Layout は quickshell 同梱の QML モジュールに含まれないため
 // アンカー配置で組んでいる (Row + anchors)
@@ -48,7 +46,7 @@ Variants {
 
         Rectangle {
             anchors.fill: parent
-            color: "#EB242936" // rgba(36,41,54,0.92)
+            color: Theme.bgBar // rgba(36,41,54,0.92)
 
             // --- left: ワークスペース ---
             Row {
@@ -66,18 +64,18 @@ Variants {
                         required property var modelData
                         readonly property var ws: modelData
 
-                        implicitWidth: wsText.width + 20
-                        implicitHeight: 26
-                        radius: 8
-                        color: ws.urgent ? "#f07171" : ws.focused ? "#2d3543" : wsMouse.containsMouse ? "#cc2d3543" : "transparent"
+                        implicitWidth: wsText.width + Theme.pillHPadding
+                        implicitHeight: Theme.pillHeight
+                        radius: Theme.pillRadius
+                        color: ws.urgent ? Theme.urgent : ws.focused ? Theme.bgPill : wsMouse.containsMouse ? Theme.bgPillHover : "transparent"
 
                         Text {
                             id: wsText
                             anchors.centerIn: parent
                             text: wsPill.ws.name
-                            color: wsPill.ws.urgent ? "#242936" : wsPill.ws.focused ? "#ffcc66" : "#707a8c"
-                            font.family: "Moralerspace Argon HW"
-                            font.pixelSize: 13
+                            color: wsPill.ws.urgent ? Theme.fgOnAccent : wsPill.ws.focused ? Theme.accent : Theme.fgDim
+                            font.family: Theme.fontMain
+                            font.pixelSize: Theme.fontSize
                         }
 
                         MouseArea {
@@ -103,28 +101,28 @@ Variants {
                         const t = root.sway ? root.sway.focusedTitle : "";
                         return t.length > 60 ? t.slice(0, 59) + "…" : t;
                     }
-                    color: "#cccac2"
-                    font.family: "Moralerspace Argon HW"
-                    font.pixelSize: 13
+                    color: Theme.fg
+                    font.family: Theme.fontMain
+                    font.pixelSize: Theme.fontSize
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
                 // バインディングモード (waybar sway/mode 相当: default では非表示)
                 Rectangle {
                     visible: !!root.sway && root.sway.bindingMode !== "default" && root.sway.bindingMode !== ""
-                    implicitWidth: modeText.width + 20
-                    implicitHeight: 26
-                    radius: 8
-                    color: "#ffcc66"
+                    implicitWidth: modeText.width + Theme.pillHPadding
+                    implicitHeight: Theme.pillHeight
+                    radius: Theme.pillRadius
+                    color: Theme.accent
                     anchors.verticalCenter: parent.verticalCenter
 
                     Text {
                         id: modeText
                         anchors.centerIn: parent
                         text: root.sway ? root.sway.bindingMode : ""
-                        color: "#242936"
-                        font.family: "Moralerspace Argon HW"
-                        font.pixelSize: 13
+                        color: Theme.fgOnAccent
+                        font.family: Theme.fontMain
+                        font.pixelSize: Theme.fontSize
                         font.italic: true
                     }
                 }
@@ -185,10 +183,10 @@ Variants {
                     readonly property real vol: audio && !isNaN(audio.volume) ? audio.volume : 0
                     readonly property bool muted: audio ? audio.muted : false
 
-                    implicitWidth: volRow.implicitWidth + 20
-                    implicitHeight: 26
-                    radius: 8
-                    color: volMouse.containsMouse ? "#cc2d3543" : "transparent"
+                    implicitWidth: volRow.implicitWidth + Theme.pillHPadding
+                    implicitHeight: Theme.pillHeight
+                    radius: Theme.pillRadius
+                    color: volMouse.containsMouse ? Theme.bgPillHover : "transparent"
 
                     Row {
                         id: volRow
@@ -197,16 +195,16 @@ Variants {
 
                         Text {
                             text: volPill.muted ? "\uf026" : volPill.vol > 0.5 ? "\uf028" : "\uf027"
-                            color: "#cccac2"
-                            font.family: "Font Awesome 7 Free Solid"
-                            font.pixelSize: 13
+                            color: Theme.fg
+                            font.family: Theme.fontIcon
+                            font.pixelSize: Theme.fontSize
                         }
 
                         Text {
                             text: Math.round(volPill.vol * 100) + "%"
-                            color: volPill.muted ? "#707a8c" : "#cccac2"
-                            font.family: "Moralerspace Argon HW"
-                            font.pixelSize: 13
+                            color: volPill.muted ? Theme.fgDim : Theme.fg
+                            font.family: Theme.fontMain
+                            font.pixelSize: Theme.fontSize
                         }
                     }
 
@@ -224,14 +222,14 @@ Variants {
 
                     readonly property var batt: UPower.displayDevice
                     readonly property int pct: Math.round((batt.percentage || 0) * 100)
-                    readonly property color tint: pct <= 15 ? "#f07171" : pct <= 30 ? "#ffd173" : "#cccac2"
+                    readonly property color tint: pct <= 15 ? Theme.urgent : pct <= 30 ? Theme.warn : Theme.fg
                     readonly property string glyph: batt.state === UPowerDeviceState.Charging ? "\uf0e7"
                         : batt.state === UPowerDeviceState.FullyCharged || batt.state === UPowerDeviceState.PendingCharge ? "\uf1e6"
                         : pct > 85 ? "\uf240" : pct > 60 ? "\uf241" : pct > 35 ? "\uf242" : pct > 10 ? "\uf243" : "\uf244"
 
-                    implicitWidth: battRow.implicitWidth + 20
-                    implicitHeight: 26
-                    radius: 8
+                    implicitWidth: battRow.implicitWidth + Theme.pillHPadding
+                    implicitHeight: Theme.pillHeight
+                    radius: Theme.pillRadius
                     color: "transparent"
 
                     Row {
@@ -242,15 +240,15 @@ Variants {
                         Text {
                             text: battPill.glyph
                             color: battPill.tint
-                            font.family: "Font Awesome 7 Free Solid"
-                            font.pixelSize: 13
+                            font.family: Theme.fontIcon
+                            font.pixelSize: Theme.fontSize
                         }
 
                         Text {
                             text: battPill.pct + "%"
                             color: battPill.tint
-                            font.family: "Moralerspace Argon HW"
-                            font.pixelSize: 13
+                            font.family: Theme.fontMain
+                            font.pixelSize: Theme.fontSize
                         }
                     }
                 }
@@ -259,18 +257,18 @@ Variants {
                 Rectangle {
                     id: clockPill
 
-                    implicitWidth: clockText.width + 20
-                    implicitHeight: 26
-                    radius: 8
-                    color: "#2d3543"
+                    implicitWidth: clockText.width + Theme.pillHPadding
+                    implicitHeight: Theme.pillHeight
+                    radius: Theme.pillRadius
+                    color: Theme.bgPill
 
                     Text {
                         id: clockText
                         anchors.centerIn: parent
                         text: Qt.formatTime(clock.date, "hh:mm")
-                        color: "#ffcc66"
-                        font.family: "Moralerspace Argon HW"
-                        font.pixelSize: 13
+                        color: Theme.accent
+                        font.family: Theme.fontMain
+                        font.pixelSize: Theme.fontSize
                     }
                 }
             }
