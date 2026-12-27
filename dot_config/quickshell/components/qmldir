@@ -1,4 +1,11 @@
 singleton Theme 1.0 Theme.qml
-Bar 1.0 Bar.qml
 singleton SwayInfo 1.0 SwayInfo.qml
+Bar 1.0 Bar.qml
+Workspaces 1.0 Workspaces.qml
+WindowTitle 1.0 WindowTitle.qml
+BindingMode 1.0 BindingMode.qml
+Tray 1.0 Tray.qml
+Volume 1.0 Volume.qml
+Battery 1.0 Battery.qml
+Clock 1.0 Clock.qml
 Notifications 1.0 Notifications.qml
