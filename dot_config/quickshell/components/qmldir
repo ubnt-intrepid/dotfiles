@@ -9,3 +9,4 @@ Volume 1.0 Volume.qml
 Battery 1.0 Battery.qml
 Clock 1.0 Clock.qml
 Notifications 1.0 Notifications.qml
+NotificationPopup 1.0 NotificationPopup.qml
