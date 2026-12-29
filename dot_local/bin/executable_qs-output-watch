@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # qs-output-watch: quickshell の起動・監視を集約するスーパーバイザ
 #
 # quickshell 0.2 はプロセス内で Wayland スクリーンの増減を追従しないため、

@@ -44,7 +44,9 @@ Scope {
 
         onNotification: n => {
             n.tracked = true;
-            root.arrivalTimes[n.id] = Date.now();
+            if (n.arrivalTime === undefined)
+                n.arrivalTime = Date.now();
+            root.arrivalTimes[n.id] = n.arrivalTime;
         }
     }
 

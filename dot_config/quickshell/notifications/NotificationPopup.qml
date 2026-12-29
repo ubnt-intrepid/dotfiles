@@ -12,7 +12,7 @@
 //
 // NOTE: デリゲートは通知の到着・消失のたびに再生成される (表示順を逆順に
 //       するため配列を作り直す) ため、タイマーは残り時間の再計算で復帰する。
-//       到着時刻 (id → ms) は Notifications から arrivalTimes として渡される。
+//       到着時刻は通知オブジェクトと Notifications の arrivalTimes に保持する。
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
@@ -56,7 +56,11 @@ Rectangle {
     readonly property bool autoExpire: n.urgency !== NotificationUrgency.Critical && !n.resident && n.expireTimeout !== 0
     readonly property int timeoutMs: n.expireTimeout > 0 ? n.expireTimeout : 5000
     // デリゲート再生成でタイマーがリセットされるため、経過分を差し引く
-    readonly property int remainingMs: Math.max(500, popup.timeoutMs - (Date.now() - (popup.arrivalTimes[popup.n.id] ?? Date.now())))
+    readonly property int remainingMs: {
+        if (popup.n.arrivalTime === undefined)
+            popup.n.arrivalTime = popup.arrivalTimes[popup.n.id] ?? Date.now();
+        return Math.max(500, popup.timeoutMs - (Date.now() - popup.n.arrivalTime));
+    }
 
     implicitWidth: 360
     implicitHeight: content.implicitHeight + 24 // 縦 padding 12x2
