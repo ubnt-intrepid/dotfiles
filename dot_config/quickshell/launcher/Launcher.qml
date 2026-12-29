@@ -12,7 +12,7 @@
 //   (大文字小文字無視・名前順)。空クエリ時は全アプリ (8 行 + スクロール)、
 //   検索中は一致アプリ (最大 7) + 末尾にコマンド行
 // - コマンド行: 入力文字列を sh -c で実行 (rofi combi の run 相当)
-// - アプリは execString から %f 等のフィールドコードを除去して実行
+// - アプリは DesktopEntry.execute() でフィールドコードを仕様通り展開して実行
 // - フォーカス中モニタの中央に表示 (rofi 既定挙動)
 // - モーダル: 開いている間キーボードを専有し、ボックス外のクリックで閉じる
 //
@@ -92,9 +92,7 @@ Scope {
             if (cmd !== "")
                 Quickshell.execDetached(["sh", "-c", cmd]);
         } else {
-            // %f %u 等のフィールドコードを除去して実行
-            const exec = entry.app.execString.replace(/%[a-zA-Z%]/g, "").trim();
-            Quickshell.execDetached(["sh", "-c", exec]);
+            entry.app.execute();
         }
         root.close();
     }
